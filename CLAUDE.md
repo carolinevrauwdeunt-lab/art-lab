@@ -39,6 +39,8 @@ Each piece (`ParticleTulipHero.jsx`, `WireframeLionPlate.jsx`) follows the same 
 
 The two existing pieces render visually different things (a photo re-expressed as loose particle dust vs. a photo re-expressed as a triangulated wireframe mesh with coordinate-labeled feature nodes) but share this same offline-sampling + spring-physics-canvas approach. A new piece should pick its own visual structure rather than reusing particles or a mesh verbatim — the pattern to reuse is the two-stage pipeline and the interaction physics, not the specific visual.
 
+`SnowTreePlate.jsx` (FIG. 003) varies the pipeline: its baked data is an image, `src/tree-snow.webp`, the settled snow as an RGBA layer over the photo, regenerated with `scripts/bake-snow.py`. At runtime a coarse coverage grid masks that layer (snowfall refills it, the pointer wipes it), and wiped snow becomes grains that build the snowman.
+
 Source photos are committed directly (`src/tulip-source.jpg`, `src/lion-source.jpg`) and composited as a dimmed backdrop layer behind the canvas in each piece.
 
 ### CI/CD (`.github/workflows/`)

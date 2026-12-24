@@ -97,6 +97,18 @@ export default function SnowTreePlate() {
     let oy = 0;
     const layer = document.createElement("canvas"); // settled snow, masked
     const lctx = layer.getContext("2d");
+    const scaled = document.createElement("canvas"); // the snow at display size
+    let ticks = 0;
+
+    function rescale() {
+      if (!snow.complete || !snow.naturalWidth) return;
+      scaled.width = canvas.width;
+      scaled.height = canvas.height;
+      const sctx = scaled.getContext("2d");
+      sctx.imageSmoothingQuality = "high";
+      sctx.drawImage(snow, ox * dpr, oy * dpr, W * dpr, H * dpr);
+      ticks = 0;
+    }
 
     function layout() {
       const w = host.clientWidth;
@@ -108,6 +120,7 @@ export default function SnowTreePlate() {
       H = W / ASPECT;
       ox = (w - W) / 2;
       oy = (h - H) / 2;
+      rescale();
       if (still) draw(0);
     }
 
@@ -127,6 +140,7 @@ export default function SnowTreePlate() {
       mctx.drawImage(snow, 0, 0, GRID_W, GRID_H);
       const px = mctx.getImageData(0, 0, GRID_W, GRID_H).data;
       for (let i = 0; i < holds.length; i++) holds[i] = px[i * 4 + 3] / 255;
+      rescale();
       if (still) draw(0);
     };
     snow.src = treeSnowImg;
@@ -379,14 +393,15 @@ export default function SnowTreePlate() {
     const Y = (y) => oy + y * H;
 
     function drawSettled() {
-      for (let i = 0; i < cover.length; i++) maskPixels.data[i * 4 + 3] = cover[i] * 255;
-      mctx.putImageData(maskPixels, 0, 0);
-      lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      lctx.globalCompositeOperation = "copy";
-      lctx.drawImage(snow, ox, oy, W, H);
-      lctx.globalCompositeOperation = "destination-in";
-      lctx.imageSmoothingQuality = "high";
-      lctx.drawImage(mask, ox, oy, W, H);
+      // the cover changes slowly, so re-mask it every third frame
+      if (ticks++ % 3 === 0) {
+        for (let i = 0; i < cover.length; i++) maskPixels.data[i * 4 + 3] = cover[i] * 255;
+        mctx.putImageData(maskPixels, 0, 0);
+        lctx.globalCompositeOperation = "copy";
+        lctx.drawImage(scaled, 0, 0);
+        lctx.globalCompositeOperation = "destination-in";
+        lctx.drawImage(mask, ox * dpr, oy * dpr, W * dpr, H * dpr);
+      }
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalAlpha = 0.86;
@@ -529,7 +544,7 @@ export default function SnowTreePlate() {
     function draw() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (snow.complete && snow.naturalWidth) drawSettled();
+      if (scaled.width === canvas.width && snow.naturalWidth) drawSettled();
       drawFlakes(false);
       drawSnowman();
       ctx.fillStyle = "#f4f5f8";

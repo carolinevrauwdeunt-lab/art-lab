@@ -1,5 +1,6 @@
 import ParticleTulipHero from "./ParticleTulipHero.jsx";
 import WireframeLionPlate from "./WireframeLionPlate.jsx";
+import SnowTreePlate from "./SnowTreePlate.jsx";
 import "./artlab.css";
 
 const LINKS = {
@@ -159,7 +160,9 @@ export default function ArtLab() {
         <LivePlate fig="002" title="LEO &times; TRIANGULATION" medium="162-NODE WIREFRAME MESH" portrait>
           <WireframeLionPlate />
         </LivePlate>
-        <Plate fig="003" title="UNTITLED — IN STUDIO" seed={2} />
+        <LivePlate fig="003" title="ARBOR &times; FIRST SNOW" medium="POWDER, HAND-ROLLED" portrait>
+          <SnowTreePlate />
+        </LivePlate>
         <Plate fig="004" title="UNTITLED — SKETCH PHASE" seed={3} />
       </section>
 
